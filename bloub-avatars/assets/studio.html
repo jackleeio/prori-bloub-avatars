@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Bloub Studio · Avatar playground</title>
+<style>
+@font-face{font-family:Outfit;src:url(data:font/woff2;base64,FONT_DATA) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f9f9f7;color:#21211f;font:16px Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;border:none;cursor:pointer;background:none;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:3px solid #775bec;outline-offset:3px}
+header,main{width:min(1216px,92%);margin:auto}header,.bar,.row,.brand,button,nav,footer{display:flex;align-items:center}header,.bar,.row,footer{justify-content:space-between}header{height:100px}.brand{font-size:28px;font-weight:700;letter-spacing:-1.1px;gap:11px}.brand b{font-weight:390}.logo{width:40px;height:32px;display:flex;align-items:center;justify-content:center;gap:5px;background:#222;border-radius:48% 48% 42% 42%;transform:rotate(-10deg)}.logo:before,.logo:after{content:"";width:5px;height:11px;background:white;border-radius:8px}
+.tools{display:flex;align-items:center;gap:11px}button{justify-content:center;font-size:15px;font-weight:500;gap:9px;padding:12px 19px;border-radius:28px;min-height:44px}button:hover{filter:brightness(.94)}.dark{background:#222;color:#fff}.quiet{background:#ecece9}svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bar{margin:26px 0 32px;gap:20px;flex-wrap:wrap}h1{font-size:clamp(44px,4.5vw,70px);margin:0;line-height:1.07;letter-spacing:-.055em;font-weight:550}nav{border-radius:35px;background:#ebebe8;padding:5px;gap:2px}nav button{padding:10px 18px;color:#62625e}nav button[aria-pressed=true]{background:white;color:#222;box-shadow:0 2px 6px #26222113}
+#avatars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{min-width:0;padding:24px;border-radius:32px;background:linear-gradient(155deg,var(--a),var(--b));color:var(--ink);box-shadow:inset 0 2px 4px #ffffff28,0 4px 16px #34292a05}
+article:nth-child(1){--a:#efe9ff;--b:#dcd0ff;--ink:#39255c}article:nth-child(2){--a:#fff0cc;--b:#ffdaae;--ink:#542f1f}article:nth-child(3){--a:#223f43;--b:#0e2129;--ink:#c8fff3}
+article:first-child .row strong{color:#573c83}strong{font-size:15px;font-weight:550}.row{gap:6px}.num{font:500 13px Outfit;letter-spacing:.04em;opacity:.76}.material{position:relative;display:flex;align-items:center}.material svg{position:absolute;right:11px;pointer-events:none;width:15px}select{appearance:none;padding:9px 32px 9px 14px;border-radius:28px;background:#ffffff78;font-size:15px;font-weight:550;min-height:40px}article:nth-child(3) select{background:#ffffff1a}option{background:white;color:#191919}
+.face{width:100%;aspect-ratio:1.14;position:relative;padding:0;isolation:isolate;border-radius:28px;min-height:0}.face:hover{filter:none}.face:before{content:"";position:absolute;background:radial-gradient(ellipse closest-side,currentColor,transparent);width:55%;height:9%;bottom:0;opacity:.14;z-index:-1}canvas{display:block;max-width:100%;max-height:100%;width:auto!important;height:100%!important;aspect-ratio:1;position:absolute;object-fit:contain}h2{margin:0;font-size:32px;line-height:1.2;letter-spacing:-.045em;font-weight:550}.bottom{margin-top:24px;min-height:48px}.next{padding:0;background:#ffffff55;width:46px;height:46px;flex:none}article:nth-child(3) .next{background:#ffffff1a}.next svg{width:22px;height:22px}
+footer{padding:28px 0 36px;color:#5f605d;font-size:15px;gap:16px;flex-wrap:wrap}footer span{display:flex;align-items:center;gap:8px}footer button{background:#ecece9}.trouble{font-size:14px;text-align:center;margin:16px}button:disabled{cursor:default;opacity:.6}
+@media(max-width:1050px){article{padding:18px}#avatars{gap:12px}h2{font-size:26px}.bar{margin:12px 0 22px}header{height:82px}nav button{padding:10px 13px}}
+@media(max-width:760px){#avatars{grid-template-columns:1fr;gap:16px}header,main{width:min(92%,460px)}header{height:74px}.brand{font-size:22px;gap:6px}.logo{width:32px;height:26px}.logo:before,.logo:after{height:9px;width:4px}.tools{gap:6px}.tools button{width:44px;padding:0}.tools span{display:none}.bar{gap:18px}nav{width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px}nav button{font-size:14px;flex:auto;padding:8px 9px;min-height:40px}.face{aspect-ratio:1.35}.bottom{margin-top:16px}article{padding:22px}footer{justify-content:center}.row h2{font-size:30px}}
+</style>
+<header><div class="brand"><i class="logo"></i><span>Bloub <b>Studio</b></span></div><div class="tools">
+<button class="quiet" id="pause" aria-label="Pause"></button>
+<button class="dark" id="save" aria-label="Export JSON"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Export JSON</span></button></div></header>
+<main><div class="bar"><h1>Avatar playground</h1><nav aria-label="Activity"></nav></div><div id="avatars"></div>
+<footer><span id="hint" role="status"></span><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>Reset</button></footer></main>
+<script>/*PLAYER*/</script>
+<script>
+const $=s=>document.querySelector(s),states=['idle','listen','think','work','speak','sleep'],shapes=['cloud','flower','squircle','triangle','diamond','circle','capsule','hexagon','pebble','droplet','spark','pentagon']
+const defaults=[['cloud','purple','plush','curious'],['flower','orange','sticker','natural'],['squircle','turquoise','matrix','smile']]
+const label=s=>s[0].toUpperCase()+s.slice(1),names={flat:'Flat',plush:'Plush',sticker:'Holographic',matrix:'Matrix'}
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,state='idle'
+function hint(t){$('#hint').textContent=t}
+function config(i){let [shape,color,material,expression]=defaults[i];return {shape,color,material,expression,size:320,follow:true}}
+function make(i){
+ const node=document.createElement('article')
+ node.innerHTML='<div class="row"><span class="num">0'+(i+1)+'</span><label class="material"><select aria-label="Material '+(i+1)+'">'+Object.entries(names).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></div><button class="face"><canvas></canvas><span class="trouble"></span></button><div class="row bottom"><h2></h2><button class="next" aria-label="Next shape '+(i+1)+'"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M4 12h15"/></svg></button></div>'
+ $('#avatars').append(node)
+ const get=s=>node.querySelector(s),canvas=get('canvas'),select=get('select'),face=get('.face')
+ let opts=config(i),player
+ function feedback(s){node.dataset.render=s;canvas.hidden=s!=='ready';canvas.style.visibility=s==='ready'?'visible':'hidden';get('.trouble').textContent=s==='ready'?'':s==='lost'?'Restoring canvas…':'WebGL 2 unavailable'}
+ function update(){
+  get('h2').textContent=label(opts.shape);select.value=opts.material
+  face.setAttribute('aria-label','Animate '+opts.shape);face.setAttribute('aria-disabled',String(paused||state==='sleep'))
+  let settings={...opts,state,paused,onRenderStatus:feedback,onMaterialError(){feedback('error')}}
+  try{if(player)player.update(settings);else player=BloubPlayer.mountAvatar(canvas,settings)}catch(e){feedback('error');console.error(e)}
+ }
+ select.onchange=()=>{opts.material=select.value;update()}
+ get('.next').onclick=()=>{opts.shape=shapes[(shapes.indexOf(opts.shape)+1)%shapes.length];update()}
+ face.onclick=()=>{if(!paused&&state!=='sleep'&&player){const action=['stretch','wink','hop'][i];player.play(action);hint(label(opts.shape)+' · '+label(action))}}
+ return {update,reset(){opts=config(i)},values:()=>({...opts,state,paused}),close(){player?.destroy()}}
+}
+const tiles=defaults.map((_,i)=>make(i))
+for(let s of states){let b=document.createElement('button');b.textContent=label(s);b.dataset.state=s;b.onclick=()=>{state=s;render()};$('nav').append(b)}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)))
+ let title=paused?'Resume':'Pause';$('#pause').setAttribute('aria-label',title);$('#pause').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(paused?'M7 4v16l12-8Z':'M8 5v14M16 5v14')+'"/></svg><span>'+title+'</span>'
+ tiles.forEach(t=>t.update());hint(paused?'Animation paused':state==='sleep'?'Sleeping · Choose an activity to wake up.':'Tap an avatar to play a gesture.')
+}
+$('#pause').onclick=()=>{paused=!paused;render()}
+$('#reset').onclick=()=>{tiles.forEach(t=>t.reset());state='idle';paused=matchMedia('(prefers-reduced-motion: reduce)').matches;render()}
+$('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(tiles.map(t=>t.values()),null,2)],{type:'application/json'}));a.download='bloub-avatars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);hint('Exported three avatar configurations.')}
+addEventListener('pagehide',e=>{if(!e.persisted)tiles.forEach(t=>t.close())})
+render()
+</script></html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bloub Avatars"
+  short_description: "Build expressive, offline WebGL 2 agent avatars"
+  default_prompt: "Use $bloub-avatars to prototype an interactive avatar that reflects agent activity."
